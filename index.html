@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmritiNER - AI Cognitive Platform for NER Elders</title>
+  <!-- Google Fonts & Chart.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-ner">
+  <!-- Celebration Canvas for AI Milestones -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- TOP ACCESSIBILITY & REGIONAL BAR -->
+  <header class="app-header">
+    <div class="logo-group">
+      <div class="logo-icon-wrap">
+        <span class="logo-emoji">🌸</span>
+      </div>
+      <div>
+        <div class="logo-badge">Smriti<span class="highlight-ner">NER</span></div>
+        <span class="region-subtext">AI Cognitive Healthcare • North Eastern Region</span>
+      </div>
+    </div>
+
+    <!-- State Filter Pill Carousel -->
+    <div class="state-selector-bar">
+      <span class="state-label">State Focus:</span>
+      <div class="state-pills" id="statePills">
+        <button class="pill active" onclick="selectState('assam')">Assam</button>
+        <button class="pill" onclick="selectState('manipur')">Manipur</button>
+        <button class="pill" onclick="selectState('meghalaya')">Meghalaya</button>
+        <button class="pill" onclick="selectState('mizoram')">Mizoram</button>
+        <button class="pill" onclick="selectState('nagaland')">Nagaland</button>
+        <button class="pill" onclick="selectState('tripura')">Tripura</button>
+        <button class="pill" onclick="selectState('arunachal')">Arunachal</button>
+        <button class="pill" onclick="selectState('sikkim')">Sikkim</button>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="langSelect" class="modern-select" onchange="changeLanguage()">
+        <option value="en" selected>🌐 English</option>
+        <option value="as">অসমীয়া (Assamese)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+
+      <button id="ttsToggleBtn" class="control-chip active" onclick="toggleSpeechAssistance()">
+        <span class="chip-icon">🔊</span>
+        <span class="chip-text">Voice Guide: ON</span>
+      </button>
+
+      <button class="control-chip" onclick="toggleHighContrast()">
+        <span class="chip-icon">👁️</span>
+        <span class="chip-text">Contrast</span>
+      </button>
+
+      <div id="offlineBadge" class="network-chip online">
+        <span class="status-dot"></span> Online (Synced)
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <nav class="main-tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchView('patient-view')">
+      <span class="tab-icon">👵</span>
+      <span data-i18n="nav_activities">Cognitive Games & Memory</span>
+    </button>
+    <button class="tab-btn" onclick="switchView('caregiver-view')">
+      <span class="tab-icon">📊</span>
+      <span data-i18n="nav_dashboard">Caregiver & Clinical Dashboard</span>
+    </button>
+    <button class="tab-btn" onclick="switchView('reminders-view')">
+      <span class="tab-icon">⏰</span>
+      <span data-i18n="nav_reminders">Daily Routine & Reminders</span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="app-container">
+
+    <!-- ================= 1. PATIENT / GAME MODULE ================= -->
+    <section id="patient-view" class="view-panel active">
+      
+      <!-- Greeting & Daily Status Banner -->
+      <div class="patient-banner glass-card">
+        <div class="banner-left">
+          <div class="avatar-ring">👵</div>
+          <div>
+            <h1 id="greetingHeading">Good Morning, Respected Elder! 🌄</h1>
+            <p id="greetingSub" class="sub-text">Let us exercise your memory with familiar symbols from Northeast India.</p>
+          </div>
+        </div>
+        <div class="ai-pill-badge">
+          <span class="badge-dot pulse"></span>
+          <div>
+            <span class="badge-title">AI Adaptive Engine</span>
+            <span id="aiLevelIndicator" class="badge-score">Level 1 • Gentle Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Selector Tabs -->
+      <div class="game-selection-grid">
+        <button class="game-card-btn active" id="btn-heritage-memory" onclick="loadGameMode('heritage-memory')">
+          <div class="game-card-icon">🦏</div>
+          <div class="game-card-content">
+            <h3>Regional Heritage Match</h3>
+            <p>Match traditional artifacts, wildlife, and symbols.</p>
+          </div>
+          <span class="arrow-indicator">➔</span>
+        </button>
+
+        <button class="game-card-btn" id="btn-routine-recall" onclick="loadGameMode('routine-recall')">
+          <div class="game-card-icon">🌅</div>
+          <div class="game-card-content">
+            <h3>Daily Routine Sequencing</h3>
+            <p>Place daily morning activities in correct chronological order.</p>
+          </div>
+          <span class="arrow-indicator">➔</span>
+        </button>
+      </div>
+
+      <!-- Interactive Game Arena -->
+      <div class="game-arena glass-card">
+        <div class="game-top-bar">
+          <div class="game-title-group">
+            <h2 id="activeGameTitle">NER Heritage Memory Match</h2>
+            <p id="gameInstructions">Tap two cards to find matching regional cultural items.</p>
+          </div>
+          <div class="game-stats-cluster">
+            <div class="stat-pill">
+              <span class="stat-lbl">Score</span>
+              <span id="gameScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-lbl">Moves</span>
+              <span id="moveCount" class="stat-val">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-lbl">Timer</span>
+              <span id="timer" class="stat-val">0s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Memory Match View -->
+        <div id="memoryGameContainer">
+          <div id="gameBoard" class="game-board-grid">
+            <!-- Dynamic 3D cards injected here -->
+          </div>
+        </div>
+
+        <!-- 2. Routine Sequencing View (Hidden by default) -->
+        <div id="routineGameContainer" style="display: none;">
+          <p class="seq-hint">Click cards in the order you do them everyday:</p>
+          <div id="sequenceTargetSlots" class="sequence-slots-row">
+            <!-- User sequence choices pop here -->
+          </div>
+          <div id="sequencePool" class="sequence-pool-grid">
+            <!-- Source options -->
+          </div>
+        </div>
+
+        <div class="game-action-bar">
+          <button class="btn btn-primary" onclick="restartCurrentGame()">
+            <span>🔄</span> Restart Exercise
+          </button>
+          <button class="btn btn-secondary" onclick="speakCurrentInstruction()">
+            <span>🗣️</span> Speak Instructions
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. CAREGIVER & CLINICAL DASHBOARD ================= -->
+    <section id="caregiver-view" class="view-panel">
+      
+      <div class="dashboard-banner glass-card">
+        <div>
+          <h2>Cognitive Telemetry & Clinical Analytics</h2>
+          <p class="sub-text">AI diagnostic insights derived from reaction latencies, decision fatigue, and recall rates.</p>
+        </div>
+        <button class="btn btn-export" onclick="exportReport()">
+          <span>📥</span> Export Clinical MMSE Summary
+        </button>
+      </div>
+
+      <!-- Key Diagnostic KPIs -->
+      <div class="stats-overview-grid">
+        <div class="kpi-card glass-card">
+          <div class="kpi-icon-wrap bg-green">🧠</div>
+          <div>
+            <div class="kpi-label">Cognitive Stability</div>
+            <div class="kpi-value text-green">86% <span class="badge-sub">Optimal</span></div>
+          </div>
+        </div>
+
+        <div class="kpi-card glass-card">
+          <div class="kpi-icon-wrap bg-orange">⚡</div>
+          <div>
+            <div class="kpi-label">Mean Reaction Speed</div>
+            <div id="avgReactionStat" class="kpi-value">2.1s <span class="badge-sub">Fast</span></div>
+          </div>
+        </div>
+
+        <div class="kpi-card glass-card">
+          <div class="kpi-icon-wrap bg-purple">🎯</div>
+          <div>
+            <div class="kpi-label">Weekly Adherence</div>
+            <div class="kpi-value">6 / 7 <span class="badge-sub">Days</span></div>
+          </div>
+        </div>
+
+        <div class="kpi-card glass-card">
+          <div class="kpi-icon-wrap bg-teal">🛡️</div>
+          <div>
+            <div class="kpi-label">Memory Loss Trajectory</div>
+            <div class="kpi-value text-green">Low Risk</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Charts -->
+      <div class="charts-grid">
+        <div class="chart-box glass-card">
+          <div class="chart-header">
+            <h3>Cognitive Performance Progression</h3>
+            <span class="chart-tag">Adaptive Score Trend</span>
+          </div>
+          <canvas id="performanceChart"></canvas>
+        </div>
+
+        <div class="chart-box glass-card">
+          <div class="chart-header">
+            <h3>Domain-Specific Recall Analysis</h3>
+            <span class="chart-tag">5 Cognitive Domains</span>
+          </div>
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Clinical Insights -->
+      <div class="ai-observations glass-card">
+        <div class="ai-obs-title">
+          <span class="ai-badge-chip">🤖 AI Diagnostic Assistant</span>
+          <h3>Real-Time Caregiver Observations</h3>
+        </div>
+        <div class="insight-cards-row">
+          <div class="insight-card">
+            <div class="insight-tag">Cultural Bias Compensation</div>
+            <p>Patient demonstrates <strong>34% higher recall speed</strong> with regional symbols (Rhino, Bihu Japi) compared to generic shapes.</p>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Temporal Orientation</div>
+            <p>Morning routine sequence accuracy scored <strong>100%</strong> with zero sequencing hesitation today.</p>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag">Fatigue Alert</div>
+            <p>Reaction latency increased slightly after 4 minutes. Recommend <strong>short 5-minute sessions</strong> twice daily.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. DAILY CARE & REMINDERS ================= -->
+    <section id="reminders-view" class="view-panel">
+      <div class="reminders-container glass-card">
+        <div class="reminders-header">
+          <div>
+            <h2>Daily Schedule & Medical Reminders</h2>
+            <p class="sub-text">High-contrast visual reminders with clear voice announcements for elders.</p>
+          </div>
+          <button class="btn btn-primary" onclick="triggerImmediateHydration()">
+            💧 Hydration Prompt Now
+          </button>
+        </div>
+
+        <div class="reminder-cards-grid" id="reminderList">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Add Custom Reminder Form -->
+        <div class="add-reminder-box">
+          <h3>➕ Schedule New Care Routine</h3>
+          <form id="reminderForm" onsubmit="addReminder(event)">
+            <div class="form-row">
+              <input type="text" id="remTitle" placeholder="Routine title (e.g., Morning Blood Pressure Pill)" required />
+              <input type="time" id="remTime" required />
+              <select id="remType">
+                <option value="💊">💊 Prescription Medicine</option>
+                <option value="💧">💧 Hydration & Water</option>
+                <option value="🍲">🍲 Healthy Meal / Herbal Tea</option>
+                <option value="🩺">🩺 Doctor / Health Worker Visit</option>
+                <option value="🧘">🧘 Gentle Morning Walk / Yoga</option>
+              </select>
+              <button type="submit" class="btn btn-accent">+ Add Schedule</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p><strong>SmritiNER Platform</strong> — Developed for Smart India Hackathon • Culturally inclusive digital therapeutics for Northeast India.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
